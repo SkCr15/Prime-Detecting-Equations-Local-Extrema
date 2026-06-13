@@ -1,0 +1,73 @@
+N = 100000+1
+
+d_list = [[] for n in range(1, N+1)]
+
+for d in range(1, N+1):
+    """Creates a list, where each n-th entry is a list containing all
+    divisors of n."""
+    for multiple in range(d, N, d):
+        d_list[multiple].append(d)
+
+
+def sign(a):  # The sign function
+    if a == 0:
+        return 0
+    if a > 0:
+        return 1
+    if a < 0:
+        return -1
+
+
+def f_kl(n, k, l):  # The f_{k,l} function
+    total = 0
+    for item in d_list[n]:
+        total += (n**l+1)*item**k-(n**k+1)*item**l
+    return total
+
+
+def H_k(n, k):  # The H_k function
+    total = 0
+    for item in d_list[n]:
+        total += -(n**2)*item**(k-7)+(n**2+1)*item**(k-5) - item**(k-3)
+    return total
+
+
+def sigma_k(n, k):  # The divisor function
+    total = 0
+    for item in d_list[n]:
+        total += item**k
+    return total
+
+
+k = 36
+
+N2 = 1000+1
+
+# Lists of values of f_{k,l}, H_k and sigma_1 up to N2
+f_kl_list = [f_kl(n, 3, 13) for n in range(N2)]
+H_k_list = [H_k(n, k) for n in range(N2)]
+sigma_list = [sigma_k(n, 1) for n in range(N2)]
+
+Hpeak_list = [n for n in range(N2-1)]
+fpeak_list = [n for n in range(N2-1)]
+sigmapeak_list = [n for n in range(N2-1)]
+
+# Lists of whether the functions increase or decrease
+for i in range(N2-1):
+    fpeak_list[i] = sign(f_kl_list[i+1]-f_kl_list[i])
+    Hpeak_list[i] = sign(H_k_list[i+1]-H_k_list[i])
+    sigmapeak_list[i] = sign(sigma_list[i+1]-sigma_list[i])
+
+
+Hnonpeaks = []
+fnonpeaks = []
+sigmanonpeaks = []
+
+# List of nonpeaks for functions
+for i in range(N2-2):
+    if Hpeak_list[i] == Hpeak_list[i-1] or Hpeak_list[i] == Hpeak_list[i+1]:
+        Hnonpeaks.append(i)
+    if fpeak_list[i] == fpeak_list[i-1] or fpeak_list[i] == fpeak_list[i+1]:
+        fnonpeaks.append(i)
+    if sigmapeak_list[i] == sigmapeak_list[i-1] or sigmapeak_list[i] == sigmapeak_list[i+1]:
+        sigmanonpeaks.append(i)
